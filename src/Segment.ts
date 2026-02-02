@@ -1,9 +1,35 @@
 import { BuffContainer } from "./BuffContainer";
-import { Track } from "./Track";
+import { SegmentProperty } from "./types";
+import type { IRace } from "./Race";
 
 export class Segment {
   constructor() {
-    this.buffs = new BuffContainer<any>();
+    this.buffContainer = new BuffContainer<SegmentProperty>();
+    this._property = {
+      difficulty: 1,
+    };
   }
-  buffs: BuffContainer<any>;
+  buffContainer: BuffContainer<SegmentProperty>;
+  _property: SegmentProperty;
+
+  get Property(): SegmentProperty {
+    let property = this._property;
+    return this.buffContainer.getModified(property);
+  }
+
+  set Property(value: SegmentProperty) {
+    this._property = value;
+  }
+
+  next(race: IRace) {
+    this.buffContainer.emit("segment.round.start", race, this);
+    this.buffContainer.refresh(race, { segment: this });
+    this.buffContainer.emit("segment.round.end", race, this);
+  }
+  toString() {
+    return JSON.stringify({
+      property: this.Property,
+      buffs: this.buffContainer._buffs
+    });
+  }
 }

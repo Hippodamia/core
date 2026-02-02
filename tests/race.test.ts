@@ -1,4 +1,4 @@
-
+import { expect, test } from "bun:test";
 import { Race } from '../src/Race';
 import { Horse } from '../src/Horse';
 import { HorseStatus } from '../src/types';
@@ -7,19 +7,23 @@ test('horse.modify', () => {
     const race = new Race();
     const me = new Horse(race, { id: 'me' });
 
-    console.log(me.Property)
+    const speed = me.Property.speed;
+    const status = me.Property.status;
 
     me.modify({
         speed: +2,
         status: HorseStatus.LEFT
     });
-    console.log(me.Property)
+    expect(me.Property.speed).toBe(speed + 2);
+    expect(me.Property.status).toBe(HorseStatus.LEFT);
 
     me.modify({
         speed: +2,
         status: HorseStatus.DEAD
 
-    }, true);
-    console.log(me.Property)
+    }, true); // 覆盖变动，主要是针对int类型，可以不适用增量模式
+
+    expect(me.Property.speed).toBe(2);
+    expect(me.Property.status).toBe(HorseStatus.DEAD);
 
 });

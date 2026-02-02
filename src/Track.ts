@@ -1,20 +1,36 @@
-import {BuffContainer} from "./BuffContainer";
-import {Horse} from "./Horse";
-import {Segment} from "./Segment";
-import {Race} from "./Race";
+import { BuffContainer } from "./BuffContainer";
+import { Horse } from "./Horse";
+import { Segment } from "./Segment";
+import type { IRace } from "./Race";
+import { TrackProperty } from "./types";
 import { json } from "stream/consumers";
 
 export class Track {
     //初始化轨道内部的Segment(格)
-    constructor(length   = 26) {
+    constructor(length = 26) {
         for (let i = 0; i < length; i++) {
             const segment = new Segment();
             this.segments.push(segment);
         }
-        //this.buffs = new BuffContainer<Track,any>();
+        this.buffContainer = new BuffContainer<TrackProperty>();
+        this._property = {
+            condition: 100,
+            weather: "Sunny",
+        };
     }
 
-    //buffs: BuffContainer<Track,any>; //todo track也允许拥有buff，用于影响整个赛道以及选手。
+    buffContainer: BuffContainer<TrackProperty>;
+    _property: TrackProperty;
+
+    get Property(): TrackProperty {
+        let property = this._property;
+        return this.buffContainer.getModified(property);
+    }
+
+    set Property(value: TrackProperty) {
+        this._property = value;
+    }
+
     horses: Horse[] = [];
     segments: Segment[] = [];
 
@@ -28,18 +44,23 @@ export class Track {
         horse.track = undefined;
     }
 
-    next(race: Race) {
-        //todo 用于给track的buff系统
+    next(race: IRace) {
+        this.buffContainer.emit("track.round.start", race, this);
+        this.segments.forEach(s => s.next(race));
         for (let horse of this.horses) {
-            race.components.forEach(c=>c.emit("track.round.end", race, this))
-            horse.next(race,this);
+            // race.components.forEach(c=>c.emit("track.round.end", race, this))
+            horse.next(race, this);
         }
+        this.buffContainer.emit("track.round.end", race, this);
+        this.buffContainer.refresh(race, { track: this });
     }
 
     toString() {
         return JSON.stringify({
-            segments: this.segments.map(s=>s.toString()),
-            horses: this.horses.map(h=>h.toString()),
+            segments: this.segments.map(s => s.toString()),
+            horses: this.horses.map(h => h.toString()),
+            property: this.Property,
+            buffs: this.buffContainer._buffs,
         })
     }
 }

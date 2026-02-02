@@ -1,7 +1,7 @@
 import { BuffContainer } from "./BuffContainer";
 import { Track } from "./Track";
 import { HorseStatus, UserInfo } from "./types";
-import { Race } from "./Race";
+import type { IRace } from "./Race";
 
 export interface HorseProperty {
     // 0-20的数值
@@ -15,8 +15,8 @@ export interface HorseProperty {
 }
 
 export class Horse {
-    race: Race;
-    constructor(race: Race, user: UserInfo, display: string = '马') {
+    race: IRace;
+    constructor(race: IRace, user: UserInfo, display: string = '马') {
         this.race = race;
         this.user = user;
         this.step = 1;
@@ -59,7 +59,7 @@ export class Horse {
      * Executes a move for the horse character, taking into account any active buffs.
      * @return 距离上一次移动的步数
      */
-    public next(race: Race, track: Track) {
+    public next(race: IRace, track: Track) {
         let step = this.step;
         this.onHorseRoundStart(track);
         this.move(this.getRandomSteps());
@@ -134,7 +134,7 @@ export class Horse {
         this.buffContainer.emit("horse.round.end", this.race, this);
         this.race.components.forEach((x) => x.emit("horse.round.end", this.race, this));
         //刷新冷却回合
-        this.buffContainer.refresh(this.race, this);
+        this.buffContainer.refresh(this.race, { horse: this });
     }
 
 

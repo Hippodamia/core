@@ -10,7 +10,62 @@ export interface RaceConfig {
   mode: string;
 }
 
-class Race {
+/**
+ * Race 接口定义了赛马游戏的核心契约
+ * 这个接口描述了一个赛马比赛应该具有的所有公共属性和方法
+ */
+export interface IRace {
+  // 状态属性
+  readonly tracks: Track[];
+  readonly round: number;
+  readonly components: HipComponent[];
+  readonly logs: RaceLog[];
+  readonly players: (UserInfo & { display: string })[];
+  readonly ended: boolean;
+  readonly mode: RaceConfig["mode"];
+  readonly config: RaceConfig;
+  readonly isStarted: boolean;
+
+  // 生命周期方法
+  onRaceStart(): void;
+
+  // 玩家管理
+  join(user: UserInfo, display: string): boolean;
+
+  // 游戏控制
+  start(): void;
+  next(): void;
+
+  // 查询方法
+  getHorses(): Horse[];
+  getOthers(excludes: Horse[]): Horse[];
+  getRaceResult(): {
+    winners: Array<{
+      won: boolean;
+      step: number;
+      user: UserInfo;
+      display: string;
+    }>;
+    ranks: Array<{
+      won: boolean;
+      step: number;
+      user: UserInfo;
+      display: string;
+    }>;
+  };
+
+  // 日志管理
+  pushLog(horse: Horse, content: string): void;
+
+  // 序列化
+  toString(): string;
+}
+
+/**
+ * Race 类实现了 IRace 接口
+ * 提供了赛马游戏的具体实现
+ */
+class Race implements IRace {
   tracks: Track[] = [];
   round: number = 0;
   components: HipComponent[] = [];
@@ -46,7 +101,7 @@ class Race {
    * @param display - The display name for the user.
    * @return Returns true if the user is successfully joined, false otherwise.
    */
-  public join(user: UserInfo, display: string) {
+  public join(user: UserInfo, display: string): boolean {
     //将用户信息构造为player信息，并在start后进行初始化
     if (this.players.find((x) => x.id == user.id)) {
       return false;
@@ -55,7 +110,7 @@ class Race {
     return true;
   }
 
-  public start() {
+  public start(): void {
     this.isStarted = true;
     //打乱players数组，并为每一个player构建track
     for (const player of shuffle(this.players)) {
@@ -70,7 +125,7 @@ class Race {
     }
   }
 
-  public next() {
+  public next(): void {
     this.logs = [];
 
     //赛场回合逻辑
@@ -104,7 +159,7 @@ class Race {
     }
   }
 
-  getHorses() {
+  getHorses(): Horse[] {
     let horses: Horse[] = [];
     this.tracks.forEach((t) => {
       horses.push(...t.horses);
@@ -112,13 +167,13 @@ class Race {
     return horses;
   }
 
-  getOthers(excludes: Horse[]) {
+  getOthers(excludes: Horse[]): Horse[] {
     return this.tracks
       .flatMap((t) => t.horses)
       .filter((x) => !excludes.includes(x));
   }
 
-  pushLog(horse: Horse, content: string) {
+  pushLog(horse: Horse, content: string): void {
     this.logs.push({
       player: horse.display,
       content: content.replace("%player%", horse.raw_display),
@@ -142,8 +197,7 @@ class Race {
     };
   }
 
-  public toString() {
-
+  public toString(): string {
     return JSON.stringify(this.simplify(), undefined, 2);
   }
 

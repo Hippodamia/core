@@ -1,7 +1,9 @@
 import { Buff, BuffWithTime, HipEmitterTypes } from "./types";
 import { EventEmitter } from "eventemitter3";
-import { Horse } from "./Horse";
-import { Race } from "./Race";
+import type { Horse } from "./Horse";
+import type { IRace } from "./Race";
+import type { Segment } from "./Segment";
+import type { Track } from "./Track";
 
 export class BuffContainer<ModifierType> {
     _buffs: BuffWithTime<ModifierType>[] = [];
@@ -27,10 +29,15 @@ export class BuffContainer<ModifierType> {
             b.listener = new EventEmitter<HipEmitterTypes>();
             this._buffs.push(b);
 
-            // copy listeners
-            if (b.listeners != undefined)
-                for (const event in b.listeners)
-                    b.listener.on(event, b.listeners[event]!);
+            // copy listeners from effects
+            b.effects.forEach((effect) => {
+                if (effect.listeners) {
+                    for (const event in effect.listeners) {
+                        // @ts-ignore
+                        b.listener!.on(event, effect.listeners[event]!);
+                    }
+                }
+            });
         }
         this.sortByPriority();
     }
@@ -57,8 +64,10 @@ export class BuffContainer<ModifierType> {
     getModified(target: ModifierType): ModifierType {
         let _target = JSON.parse(JSON.stringify(target)) as ModifierType;
         this._buffs.forEach((buff) => {
-            if (buff.modifier != undefined)
-                _target = buff.modifier(_target, buff) ?? _target;
+            buff.effects.forEach((effect) => {
+                if (effect.modifier != undefined)
+                    _target = effect.modifier(_target, buff) ?? _target;
+            });
         });
         return _target;
     }
@@ -70,13 +79,13 @@ export class BuffContainer<ModifierType> {
     /**
      * Refresh the buff list and count down the remaining time.
      */
-    refresh(race: Race, horse: Horse) {
+    refresh(race: IRace, ctx: { horse?: Horse; track?: Track; segment?: Segment } = {}) {
         for (let i = 0; i < this._buffs.length; i++) {
             const buff = this._buffs[i];
             buff.remains--;
             buff.listener?.emit("buff.refresh", buff);
             if (buff.remains <= 0) {
-                buff.listener?.emit("buff.end", { race, horse, buff });
+                buff.listener?.emit("buff.end", { race, buff, ...ctx });
                 this._buffs.splice(i, 1);
                 i--;
                 this.sortByPriority();
