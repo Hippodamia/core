@@ -1,4 +1,4 @@
-import { Horse } from "./Horse";
+import type { IHorse } from "./Horse";
 import type { IRace } from "./Race";
 import { EffectType } from "./types";
 import { HipComponent } from "./HipComponent";
@@ -18,14 +18,14 @@ export interface RandomEvent {
      * @param horse 
      * @returns 
      */
-    condition?: (race: IRace, horse: Horse) => boolean;
+    condition?: (race: IRace, horse: IHorse) => boolean;
     /**
      * The handler function is called when the event is triggered.
      * 事件触发时调用的函数。
      * @param race 
      * @param horse 
      */
-    handler: (race: IRace, horse: Horse) => void;
+    handler: (race: IRace, horse: IHorse) => void;
 }
 
 export class RandomEventManager {
@@ -36,7 +36,7 @@ export class RandomEventManager {
         this.events.push(event);
     }
 
-    pick(race: IRace, horse: Horse, count: number = 1): RandomEvent[] {
+    pick(race: IRace, horse: IHorse, count: number = 1): RandomEvent[] {
         let candidates = this.events.filter(e => e.condition ? e.condition(race, horse) : true);
         const result: RandomEvent[] = [];
 
@@ -75,7 +75,7 @@ export class EventComponent extends EventEmitter<HipEmitterTypes> implements Hip
         this.on("horse.round.start", this.onRoundStart.bind(this));
     }
 
-    onRoundStart(race: IRace, horse: Horse) {
+    onRoundStart(race: IRace, horse: IHorse) {
         // 10% chance to trigger an event
         if (Math.random() < 0.1) {
             const events = RandomEventManager.instance.pick(race, horse, 1);

@@ -1,6 +1,6 @@
 import { Buff, BuffWithTime, HipEmitterTypes } from "./types";
 import { EventEmitter } from "eventemitter3";
-import type { Horse } from "./Horse";
+import type { IHorse } from "./Horse";
 import type { IRace } from "./Race";
 import type { Segment } from "./Segment";
 import type { Track } from "./Track";
@@ -79,7 +79,7 @@ export class BuffContainer<ModifierType> {
     /**
      * Refresh the buff list and count down the remaining time.
      */
-    refresh(race: IRace, ctx: { horse?: Horse; track?: Track; segment?: Segment } = {}) {
+    refresh(race: IRace, ctx: { horse?: IHorse; track?: Track; segment?: Segment } = {}) {
         for (let i = 0; i < this._buffs.length; i++) {
             const buff = this._buffs[i];
             buff.remains--;

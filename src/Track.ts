@@ -1,5 +1,5 @@
 import { BuffContainer } from "./BuffContainer";
-import { Horse } from "./Horse";
+import type { IHorse } from "./Horse";
 import { Segment } from "./Segment";
 import type { IRace } from "./Race";
 import { TrackProperty } from "./types";
@@ -31,15 +31,15 @@ export class Track {
         this._property = value;
     }
 
-    horses: Horse[] = [];
+    horses: IHorse[] = [];
     segments: Segment[] = [];
 
-    addHorse(horse: Horse) {
+    addHorse(horse: IHorse) {
         horse.track = this;
         this.horses.push(horse);
     }
 
-    removeHorse(horse: Horse) {
+    removeHorse(horse: IHorse) {
         this.horses.splice(this.horses.indexOf(horse), 1);
         horse.track = undefined;
     }

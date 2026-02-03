@@ -1,6 +1,6 @@
 import { Track } from "./Track";
 import { RaceLog, UserInfo } from "./types";
-import { Horse } from "./Horse";
+import { Horse, type IHorse } from "./Horse";
 import { shuffle } from "./utils";
 import { HipComponent } from "./HipComponent";
 
@@ -37,8 +37,8 @@ export interface IRace {
   next(): void;
 
   // 查询方法
-  getHorses(): Horse[];
-  getOthers(excludes: Horse[]): Horse[];
+  getHorses(): IHorse[];
+  getOthers(excludes: IHorse[]): IHorse[];
   getRaceResult(): {
     winners: Array<{
       won: boolean;
@@ -55,7 +55,7 @@ export interface IRace {
   };
 
   // 日志管理
-  pushLog(horse: Horse, content: string): void;
+  pushLog(horse: IHorse, content: string): void;
 
   // 序列化
   toString(): string;
@@ -159,21 +159,21 @@ class Race implements IRace {
     }
   }
 
-  getHorses(): Horse[] {
-    let horses: Horse[] = [];
+  getHorses(): IHorse[] {
+    let horses: IHorse[] = [];
     this.tracks.forEach((t) => {
       horses.push(...t.horses);
     });
     return horses;
   }
 
-  getOthers(excludes: Horse[]): Horse[] {
+  getOthers(excludes: IHorse[]): IHorse[] {
     return this.tracks
       .flatMap((t) => t.horses)
       .filter((x) => !excludes.includes(x));
   }
 
-  pushLog(horse: Horse, content: string): void {
+  pushLog(horse: IHorse, content: string): void {
     this.logs.push({
       player: horse.display,
       content: content.replace("%player%", horse.raw_display),

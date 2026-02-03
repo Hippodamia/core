@@ -1,4 +1,4 @@
-import { Horse } from "./Horse";
+import type { IHorse } from "./Horse";
 import type { IRace } from "./Race";
 import { EventEmitter } from "eventemitter3";
 import { Track } from "./Track";
@@ -96,11 +96,11 @@ export type HipEmitterTypes = {
   // horse events
   "horse.round.start": (
     race: IRace,
-    horse: Horse
+    horse: IHorse
   ) => void /** 新一轮的选手回合开始 */;
   "horse.round.end": (
     race: IRace,
-    horse: Horse
+    horse: IHorse
   ) => void /** 新一轮的选手回合结束 */;
 
   /**
@@ -109,7 +109,7 @@ export type HipEmitterTypes = {
    */
   "horse.move": (
     race: IRace,
-    horse: Horse,
+    horse: IHorse,
     move: number
   ) => boolean /** 选手移动 */;
   /**
@@ -117,7 +117,7 @@ export type HipEmitterTypes = {
    */
   "horse.moved": (
     race: IRace,
-    horse: Horse,
+    horse: IHorse,
     moved: number
   ) => void /** 选手移动完毕 */;
 
@@ -141,14 +141,14 @@ export type HipEmitterTypes = {
   // buff events
   "buff.end": (ctx: {
     race: IRace;
-    horse?: Horse;
+    horse?: IHorse;
     track?: Track;
     segment?: Segment;
     buff: BuffInfo;
   }) => void /** 效果结束 */;
   "buff.effect": (ctx: {
     race: IRace;
-    horse?: Horse;
+    horse?: IHorse;
     track?: Track;
     segment?: Segment;
     buff: BuffInfo;

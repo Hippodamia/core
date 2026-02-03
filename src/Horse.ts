@@ -14,7 +14,51 @@ export interface HorseProperty {
     display: string;
 }
 
-export class Horse {
+/**
+ * Horse 接口定义了赛马的核心契约
+ * 这个接口描述了一匹马应该具有的所有公共属性和方法
+ */
+export interface IHorse {
+    // 状态属性
+    readonly race: IRace;
+    readonly user: UserInfo;
+    readonly buffContainer: BuffContainer<HorseProperty>;
+    step: number;
+    track?: Track;
+    raw_display: string;
+    last_moved: number;
+
+    // 属性访问器
+    readonly Property: HorseProperty;
+
+    // 显示名称
+    readonly display: string;
+
+    // 游戏循环方法
+    next(race: IRace, track: Track): number;
+    move(step: number, ignoreStatus?: boolean): void;
+    getRandomSteps(): number;
+
+    // 属性修改
+    modify(value: Partial<HorseProperty>, isCover?: boolean): void;
+
+    // 序列化
+    toString(): string;
+    simplify(): {
+        property: HorseProperty;
+        step: number;
+        last_moved: number;
+        buffs: Array<{ name: string; stacks: number; times: number }>;
+        user: UserInfo;
+        raw_display: string;
+    };
+}
+
+/**
+ * Horse 类实现了 IHorse 接口
+ * 提供了赛马的具体实现
+ */
+export class Horse implements IHorse {
     race: IRace;
     constructor(race: IRace, user: UserInfo, display: string = '马') {
         this.race = race;
@@ -59,7 +103,7 @@ export class Horse {
      * Executes a move for the horse character, taking into account any active buffs.
      * @return 距离上一次移动的步数
      */
-    public next(race: IRace, track: Track) {
+    public next(race: IRace, track: Track): number {
         let step = this.step;
         this.onHorseRoundStart(track);
         this.move(this.getRandomSteps());
@@ -73,7 +117,7 @@ export class Horse {
      * @param step 移动的步数
      * @param ignoreStatus 是否无视异常状态
      */
-    public move(step: number, ignoreStatus: boolean = false) {
+    public move(step: number, ignoreStatus: boolean = false): void {
         let move = step;
         if (this.Property.status == HorseStatus.NORMAL) {
             //计算buff是否导致无法移动
@@ -90,7 +134,7 @@ export class Horse {
         }
     }
 
-    get display() {
+    get display(): string {
         return this.Property.display;
     }
 
@@ -99,7 +143,7 @@ export class Horse {
      * 速度在0-20内会呈现以sigmoid函数为均值曲线的取值，而大于20的每1点速度都会提升玩家1%的概率额外增加一步
      * @returns 随机步数
      */
-    public getRandomSteps() {
+    public getRandomSteps(): number {
         function sigmoid(x: number) {
             return 1 / (1 + Math.exp(-(x - 10) * 0.52)) * 3;
         }
@@ -125,12 +169,12 @@ export class Horse {
         return Math.round(sigmoid_value + delta)
     }
 
-    private onHorseRoundStart(track: Track) {
+    private onHorseRoundStart(track: Track): void {
         this.buffContainer.emit("horse.round.start", this.race, this);
         this.race.components.forEach((x) => x.emit("horse.round.start", this.race, this));
     }
 
-    private onHorseRoundEnd(track: Track) {
+    private onHorseRoundEnd(track: Track): void {
         this.buffContainer.emit("horse.round.end", this.race, this);
         this.race.components.forEach((x) => x.emit("horse.round.end", this.race, this));
         //刷新冷却回合
@@ -138,7 +182,7 @@ export class Horse {
     }
 
 
-    toString() {
+    toString(): string {
         return JSON.stringify(this.simplify());
     }
 
@@ -161,7 +205,7 @@ export class Horse {
      * @param value 变动查询变量
      * @param isCover 是否覆盖,默认为false,即默认为增量模式
      */
-    public modify(value: Partial<HorseProperty>, isCover: boolean = false) {
+    public modify(value: Partial<HorseProperty>, isCover: boolean = false): void {
         if (isCover) {
             this.Property = {
                 ...this._property,
