@@ -1,6 +1,6 @@
-import { RandomEvent, RandomEventManager } from "../RandomEvent";
+import { RandomEvent, RandomEventManager } from "../systems/RandomEvent";
 import { Buff, EffectType } from "../types";
-import { HorseProperty } from "../Horse";
+import { HorseProperty } from "../entities/Horse";
 
 const buff_114514: Buff<HorseProperty> = {
     name: '昏睡红茶',

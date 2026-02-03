@@ -1,8 +1,8 @@
 import { Track } from "./Track";
-import { RaceLog, UserInfo } from "./types";
+import { RaceLog, UserInfo } from "../types";
 import { Horse, type IHorse } from "./Horse";
-import { shuffle } from "./utils";
-import { HipComponent } from "./HipComponent";
+import { shuffle } from "../utils";
+import { HipComponent } from "../systems/HipComponent";
 
 export interface RaceConfig {
   speed: number;

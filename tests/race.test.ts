@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { Race } from '../src/Race';
-import { Horse } from '../src/Horse';
+import { Race } from '../src/entities/Race';
+import { Horse } from '../src/entities/Horse';
 import { HorseStatus } from '../src/types';
 
 test('horse.modify', () => {

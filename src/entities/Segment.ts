@@ -1,5 +1,5 @@
-import { BuffContainer } from "./BuffContainer";
-import { SegmentProperty } from "./types";
+import { BuffContainer } from "../systems/BuffContainer";
+import { SegmentProperty } from "../types";
 import type { IRace } from "./Race";
 
 export class Segment {

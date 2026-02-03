@@ -1,5 +1,6 @@
 import { EventEmitter } from "eventemitter3";
-import { HipEmitterTypes } from "./types";
+import type { HipEmitterTypes } from "../types";
+import type { IRace } from "../entities/Race";
 
 /**
  * 组件本质是一个事件触发器

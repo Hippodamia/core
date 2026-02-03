@@ -1,6 +1,6 @@
-import { BuffContainer } from "./BuffContainer";
+import { BuffContainer } from "../systems/BuffContainer";
 import { Track } from "./Track";
-import { HorseStatus, UserInfo } from "./types";
+import { HorseStatus, UserInfo } from "../types";
 import type { IRace } from "./Race";
 
 export interface HorseProperty {

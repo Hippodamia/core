@@ -1,7 +1,7 @@
 import { expect, test, describe } from "bun:test";
-import { RandomEvent, RandomEventManager, EventComponent } from '../src/RandomEvent';
-import { Race } from '../src/Race';
-import { Horse, HorseProperty } from '../src/Horse';
+import { RandomEvent, RandomEventManager, EventComponent } from '../src/systems/RandomEvent';
+import { Race } from '../src/entities/Race';
+import { Horse, HorseProperty } from '../src/entities/Horse';
 import { Effect, EffectType, Buff } from '../src/types';
 
 describe('RandomEvent System', () => {

@@ -1,6 +1,6 @@
-import type { IHorse } from "./Horse";
-import type { IRace } from "./Race";
-import { EffectType } from "./types";
+import type { IHorse } from "../entities/Horse";
+import type { IRace } from "../entities/Race";
+import { EffectType } from "../types";
 import { HipComponent } from "./HipComponent";
 
 export interface RandomEvent {
@@ -65,7 +65,7 @@ export class RandomEventManager {
 }
 
 import { EventEmitter } from "eventemitter3";
-import { HipEmitterTypes } from "./types";
+import { HipEmitterTypes } from "../types";
 
 export class EventComponent extends EventEmitter<HipEmitterTypes> implements HipComponent {
     name: string = "EventSystem";

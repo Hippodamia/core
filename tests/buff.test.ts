@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { Race } from '../src/Race';
-import { Horse } from '../src/Horse';
-import { Track } from '../src/Track';
+import { Race } from '../src/entities/Race';
+import { Horse } from '../src/entities/Horse';
+import { Track } from '../src/entities/Track';
 import { Buff, Effect, EffectType, TrackProperty } from '../src/types';
-import { HorseProperty } from '../src/Horse';
+import { HorseProperty } from '../src/entities/Horse';
 
 test('buff.effect.horse', () => {
     const race = new Race();

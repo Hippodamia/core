@@ -1,8 +1,8 @@
-import type { IHorse } from "./Horse";
-import type { IRace } from "./Race";
+import type { IHorse } from "./entities/Horse";
+import type { IRace } from "./entities/Race";
 import { EventEmitter } from "eventemitter3";
-import { Track } from "./Track";
-import { Segment } from "./Segment";
+import { Track } from "./entities/Track";
+import { Segment } from "./entities/Segment";
 
 interface RaceLog {
   player: string;

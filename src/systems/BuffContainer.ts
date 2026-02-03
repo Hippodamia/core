@@ -1,9 +1,9 @@
-import { Buff, BuffWithTime, HipEmitterTypes } from "./types";
+import { Buff, BuffWithTime, HipEmitterTypes } from "../types";
 import { EventEmitter } from "eventemitter3";
-import type { IHorse } from "./Horse";
-import type { IRace } from "./Race";
-import type { Segment } from "./Segment";
-import type { Track } from "./Track";
+import type { IHorse } from "../entities/Horse";
+import type { IRace } from "../entities/Race";
+import type { Segment } from "../entities/Segment";
+import type { Track } from "../entities/Track";
 
 export class BuffContainer<ModifierType> {
     _buffs: BuffWithTime<ModifierType>[] = [];

@@ -1,8 +1,8 @@
-import { BuffContainer } from "./BuffContainer";
+import { BuffContainer } from "../systems/BuffContainer";
 import type { IHorse } from "./Horse";
 import { Segment } from "./Segment";
 import type { IRace } from "./Race";
-import { TrackProperty } from "./types";
+import { TrackProperty } from "../types";
 import { json } from "stream/consumers";
 
 export class Track {
