@@ -3,6 +3,8 @@ import { RandomEvent, RandomEventManager, EventComponent } from '../src/systems/
 import { Race } from '../src/entities/Race';
 import { Horse, HorseProperty } from '../src/entities/Horse';
 import { Effect, EffectType, Buff } from '../src/types';
+import { Track } from '../src/entities/Track';
+import { HipComponent, HipEmitter } from '../src/systems/HipComponent';
 
 describe('RandomEvent System', () => {
     test('register and pick event', () => {
@@ -127,5 +129,77 @@ describe('Standard Events', () => {
         // Log check
         expect(race.logs.length).toBeGreaterThan(0);
         expect(race.logs[0].content).toContain('昏睡');
+    });
+});
+describe('Round and track events', () => {
+    /** 收集 emit 调用，多个 recorder 可共用一条时间线 */
+    const recorder = (log: unknown[][]): HipComponent => ({
+        emit(...args: unknown[]) {
+            log.push(args);
+        },
+    });
+
+    test('onRaceRoundStart emits round.start once with the upcoming round number', () => {
+        const race = new Race();
+        const log: unknown[][] = [];
+        race.components.push(recorder(log));
+
+        (race as any).onRaceRoundStart();
+
+        expect(log.map(([event]) => event)).toEqual(['round.start']);
+        expect(log[0]).toEqual(['round.start', race, race.round + 1]);
+    });
+
+    test('Track.next emits exactly one track.round.start and one track.round.end per round, even with several horses', () => {
+        const race = new Race();
+        const log: unknown[][] = [];
+        race.components.push(recorder(log));
+
+        const track = new Track();
+        track.addHorse(new Horse(race, { id: 'a' }, 'A'));
+        track.addHorse(new Horse(race, { id: 'b' }, 'B'));
+        track.addHorse(new Horse(race, { id: 'c' }, 'C'));
+
+        // track 的回合事件由其 buffContainer 发出
+        track.buffContainer.emit = recorder(log).emit as any;
+
+        track.next(race);
+
+        const names = log.map(([event]) => event);
+        expect(names.filter((e) => e === 'track.round.start')).toHaveLength(1);
+        expect(names.filter((e) => e === 'track.round.end')).toHaveLength(1);
+        expect(log).toContainEqual(['track.round.start', race, track]);
+        expect(log).toContainEqual(['track.round.end', race, track]);
+        // start before every horse turn, end after the last one
+        expect(names[0]).toBe('track.round.start');
+        expect(names[names.length - 1]).toBe('track.round.end');
+    });
+
+    test('Track.next emits one pair of track.round events per track per round', () => {
+        const race = new Race();
+        race.join({ id: 'a' }, 'A');
+        race.join({ id: 'b' }, 'B');
+        race.start();
+
+        const log: unknown[][] = [];
+        race.tracks.forEach((track) => {
+            track.buffContainer.emit = recorder(log).emit as any;
+        });
+
+        race.next();
+
+        const names = log.map(([event]) => event);
+        expect(names.filter((e) => e === 'track.round.start')).toHaveLength(race.tracks.length);
+        expect(names.filter((e) => e === 'track.round.end')).toHaveLength(race.tracks.length);
+    });
+
+    test('a plain object with only emit is assignable to HipComponent (name is optional)', () => {
+        const bare: HipComponent = { emit() {} };
+        const named: HipComponent = { emit() {}, name: 'x' };
+        const emitter: HipEmitter = { emit() {} };
+
+        expect(typeof bare.emit).toBe('function');
+        expect(named.name).toBe('x');
+        expect(typeof emitter.emit).toBe('function');
     });
 });

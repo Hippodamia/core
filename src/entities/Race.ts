@@ -88,7 +88,7 @@ class Race implements IRace {
   onRaceStart() { }
 
   private onRaceRoundStart() {
-    this.components.forEach((x) => x.emit("round.end", this, this.round + 1));
+    this.components.forEach((x) => x.emit("round.start", this, this.round + 1));
   }
 
   private onRaceRoundEnd() {
