@@ -30,10 +30,11 @@ export class Track {
 
     next(race: Race) {
         //todo 用于给track的buff系统
+        race.components.forEach(c => c.emit("track.round.start", race, this));
         for (let horse of this.horses) {
-            race.components.forEach(c=>c.emit("track.round.end", race, this))
             horse.next(race,this);
         }
+        race.components.forEach(c => c.emit("track.round.end", race, this));
     }
 
     toString() {

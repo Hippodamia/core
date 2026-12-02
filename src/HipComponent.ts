@@ -1,11 +1,17 @@
-import { EventEmitter } from "eventemitter3";
 import { HipEmitterTypes } from "./types";
+
+/**
+ * 任何拥有 emit 的对象都可以作为事件触发器
+ */
+export interface HipEmitter {
+  emit(event: keyof HipEmitterTypes | string, ...args: any[]): void;
+}
 
 /**
  * 组件本质是一个事件触发器
  */
-export interface HipComponent extends EventEmitter<HipEmitterTypes> {
-  name: string;
+export interface HipComponent extends HipEmitter {
+  name?: string;
 }
 
 /**
